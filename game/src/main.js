@@ -17,11 +17,15 @@ const seed = Number(params.get("seed")) || 20261213;
 const g = newGame(seed);
 const shot = params.get("shot");
 if (shot) {
+  canvas.style.cursor = "none";
+  document.body.style.cursor = "none";
   stageShot(g, shot);
 } else if (loadGame(g)) {
   say(g, "Ledger reopened on day " + g.day + ". Hold SPACE to cast.");
 }
-const keys = attachInput(g, canvas);
+// Screenshot scenes are frozen renders: no input may disturb the staged
+// state (a stray click must not advance the day-end ledger).
+const keys = shot ? { space: false } : attachInput(g, canvas);
 window.__tideledger = g;
 
 let last = performance.now();

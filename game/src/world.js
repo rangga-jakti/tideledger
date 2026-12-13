@@ -22,6 +22,7 @@ export function newGame(seed) {
     season: 0, weather: 4, coins: 240, mode: "ready",
     spot: 2, bait: 5, aimDepth: 2, power: 0, powerDir: 1,
     hooks: [], tension: 0, distance: 0, stamina: 0, pullPhase: 0,
+    surgeTimer: 0, surgeWarn: 0, surgeBurst: 0, slackTime: 0, surges: 0,
     biteTimer: 0, biteWindow: 0, hookedAt: 0, perfect: false,
     tideDebt: 0, currentDir: 1, priceSwing: 1,
     catchCount: 0, dayCatch: 0, dayValue: 0, dayReleased: 0,
@@ -141,6 +142,8 @@ export function setHooks(g) {
   g.stamina = 34 + fight * 26;
   g.tension = 34;
   g.pullPhase = 0;
+  g.surgeTimer = 1.4 + g.rng() * 1.8;
+  g.surgeWarn = 0; g.surgeBurst = 0; g.slackTime = 0;
   say(g, (g.perfect ? "PERFECT HOOKSET. " : "Hooked. ") +
     "Hold SPACE to reel, release when tension runs red.");
 }
@@ -151,13 +154,32 @@ export function updateFight(g, dt, reeling) {
   const gloves = upgradeLevel(g, "gloves");
   g.pullPhase += dt * (1.5 + g.chain * 0.22);
   const surge = Math.max(0, Math.sin(g.pullPhase)) ** 2;
+  // Surge runs: the haul telegraphs a run (line shudders, SURGE warning),
+  // then lunges. Reeling through a lunge spikes tension fast enough to
+  // snap a greedy hand; resting through it lets the fish take line.
+  g.surgeTimer -= dt;
+  if (g.surgeTimer <= 0.55 && g.surgeBurst <= 0) g.surgeWarn = 0.55;
+  if (g.surgeTimer <= 0) {
+    g.surgeBurst = 0.55 + g.rng() * 0.35;
+    g.surgeWarn = 0;
+    g.surges++;
+    g.surgeTimer = 2.0 + g.rng() * 2.2 - Math.min(0.7, g.chain * 0.12);
+  }
+  const bursting = g.surgeBurst > 0;
+  if (bursting) g.surgeBurst -= dt;
   if (reeling) {
-    g.distance -= dt * (8.6 + reel * 1.1);
-    g.tension += dt * (17 - gloves * 1.6 + surge * 15 + g.chain * 1.7);
+    g.slackTime = 0;
+    g.distance -= dt * (8.6 + reel * 1.1) * (bursting ? 0.35 : 1);
+    g.tension += dt * (17 - gloves * 1.6 + surge * 15 + g.chain * 1.7 +
+      (bursting ? 58 + g.chain * 5 : 0));
     g.stamina -= dt * (5.2 + reel * 0.5);
   } else {
-    g.tension -= dt * 24;
-    g.distance += dt * (1.1 + surge * 2.4);
+    // Slack is not free: after a short grace the haul shakes at the hooks
+    // and takes line faster and faster, so a timid hand loses it escaped.
+    g.slackTime += dt;
+    const slack = Math.max(0, g.slackTime - 1.1);
+    g.tension -= dt * (bursting ? 13 : 24);
+    g.distance += dt * (1.1 + surge * 2.4 + (bursting ? 5.5 : 0) + slack * 4.2);
     g.stamina -= dt * 1.2;
   }
   g.tension = Math.max(0, Math.min(118, g.tension));

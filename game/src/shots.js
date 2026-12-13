@@ -53,6 +53,7 @@ export function stageShot(g, name) {
     g.mode = "fighting";
     g.chain = 5;
     g.tension = 87;
+    g.surgeWarn = 0.55;
     g.distance = 24;
     g.stamina = 38;
     g.hooks = [

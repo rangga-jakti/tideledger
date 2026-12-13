@@ -67,14 +67,29 @@ export const ZONES = [
   { name: "Storm Mouth", hue: 350, unlockDay: 5, fee: 1200 },
 ];
 
-const SPOT_WORDS = ["Bell", "Anchor", "Gull", "Rope", "Salt", "Candle"];
+// Every spot is a named place with its own story, never a prefix formula:
+// the ferryman's steps, a drowned ballroom, the listening deep.
+const SPOT_NAMES = [
+  ["Ferryman's Third Step", "Saltwife's Window", "Customs House Shadow",
+   "Drowned Tollbooth", "Gull Parliament", "Nine Bells Landing"],
+  ["Frog Choir Bend", "Dragonfly Nursery", "Mudhen Crossing",
+   "Old Millrace Mouth", "Heron's Breakfast", "Sunken Cart Ford"],
+  ["Verdigris Arch", "Coin-Diver's Scar", "Kelp Cathedral",
+   "Anvil Rock", "Green Saint's Shoulder", "Wreck of the Patience"],
+  ["Captain's Piano", "Broken Mast Avenue", "Porcelain Reef",
+   "Anchor Graveyard", "Sailcloth Meadow", "The Drowned Ballroom"],
+  ["Tide Clock Drop", "Silver Eel Stair", "Whale Fall Chapel",
+   "Black Glass Shelf", "The Listening Deep", "Starless Balcony"],
+  ["Thunder's Doorstep", "Foam Hammer Shoal", "Widowmaker Rip",
+   "Lightning Rod Buoy", "The Boiling Gate", "Sailor's Last Argument"],
+];
 export const SPOTS = [];
 for (let z = 0; z < ZONES.length; z++) {
   for (let s = 0; s < 6; s++) {
     SPOTS.push({
       id: z * 6 + s,
       zone: z,
-      name: SPOT_WORDS[s] + " " + ZONES[z].name.split(" ")[0],
+      name: SPOT_NAMES[z][s],
       depthBias: (z + s) % 5,
       current: ((z * 7 + s * 3) % 9) - 4,
       richness: 0.8 + z * 0.18 + s * 0.05,

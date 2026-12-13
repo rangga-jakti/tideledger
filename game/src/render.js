@@ -80,14 +80,50 @@ export function drawFish(c, sp, x, y, size, flip, t, glow) {
   c.beginPath();
   c.ellipse(s * 0.08, 0, s * 0.78, s * (sp.shape === "long" ? 0.3 : 0.42), 0, 0, 6.29);
   c.fill();
-  // tail
+  // tail: forked for most, a whip for rays, a fin fringe for eels,
+  // flowing ribbons for koi
   c.fillStyle = dark;
-  c.beginPath();
-  c.moveTo(-s * 0.82, 0);
-  c.lineTo(-s * 1.28, -s * 0.42);
-  c.lineTo(-s * 1.18, 0);
-  c.lineTo(-s * 1.28, s * 0.42);
-  c.closePath(); c.fill();
+  if (sp.shape === "ray") {
+    c.strokeStyle = dark; c.lineWidth = Math.max(2, s * 0.09); c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-s * 1.0, 0);
+    c.quadraticCurveTo(-s * 1.7, s * 0.3, -s * 2.15, -s * 0.12);
+    c.stroke();
+    c.fillStyle = "rgba(255,255,255,0.65)";
+    for (let i = 0; i < 5; i++) {
+      c.beginPath();
+      c.arc(-s * 0.55 + i * s * 0.3, -s * 0.16 + (i % 2) * s * 0.3, s * 0.07, 0, 6.29);
+      c.fill();
+    }
+  } else if (sp.shape === "eel") {
+    c.strokeStyle = dark; c.lineWidth = Math.max(2, s * 0.12); c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-s * 1.1, s * 0.16);
+    c.quadraticCurveTo(-s * 1.6, -s * 0.3, -s * 2.0, s * 0.22);
+    c.stroke();
+    c.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const fx = -s * 0.9 + i * s * 0.3;
+      c.moveTo(fx, -s * 0.3); c.lineTo(fx + s * 0.14, -s * 0.52); c.lineTo(fx + s * 0.28, -s * 0.28);
+    }
+    c.fill();
+  } else if (sp.shape === "koi") {
+    c.globalAlpha = 0.75;
+    c.beginPath();
+    c.moveTo(-s * 0.8, 0);
+    c.quadraticCurveTo(-s * 1.5, -s * 0.55, -s * 1.75, -s * 0.1);
+    c.quadraticCurveTo(-s * 1.35, s * 0.1, -s * 1.7, s * 0.5);
+    c.quadraticCurveTo(-s * 1.3, s * 0.45, -s * 0.8, s * 0.18);
+    c.closePath(); c.fill();
+    c.globalAlpha = 1;
+  } else {
+    c.beginPath();
+    c.moveTo(-s * 0.82, 0);
+    c.lineTo(-s * 1.3, -s * 0.46);
+    c.lineTo(-s * 1.18, 0);
+    c.lineTo(-s * 1.3, s * 0.46);
+    c.closePath(); c.fill();
+  }
   // dorsal fin, spines for spiky families
   c.beginPath();
   if (sp.shape === "spiky") {
@@ -128,6 +164,76 @@ export function drawFish(c, sp, x, y, size, flip, t, glow) {
     c.moveTo(s * 0.42, -s * 0.52); c.lineTo(s * 0.5, -s * 0.86); c.lineTo(s * 0.62, -s * 0.58);
     c.lineTo(s * 0.74, -s * 0.9); c.lineTo(s * 0.84, -s * 0.5);
     c.closePath(); c.fill();
+  }
+  // belly light, scale arcs, gill curve and pectoral fin: the fish reads
+  // as a body, not a flat icon
+  c.save();
+  c.beginPath(); c.ellipse(s * 0.08, 0, s * 0.78, s * 0.42, 0, 0, 6.29); c.clip();
+  c.fillStyle = "rgba(255,246,220,0.4)";
+  c.beginPath(); c.ellipse(s * 0.1, s * 0.34, s * 0.66, s * 0.24, 0, 0, 6.29); c.fill();
+  c.strokeStyle = "rgba(10,20,35,0.28)"; c.lineWidth = Math.max(1, s * 0.035);
+  for (let i = 0; i < 4; i++) {
+    c.beginPath();
+    c.arc(-s * 0.42 + i * s * 0.3, s * 0.05, s * 0.2, -1.1, 1.1);
+    c.stroke();
+  }
+  c.restore();
+  c.strokeStyle = "rgba(10,20,35,0.55)"; c.lineWidth = Math.max(1.4, s * 0.05);
+  c.beginPath(); c.arc(s * 0.42, 0, s * 0.3, -1.15, 1.15); c.stroke();
+  c.fillStyle = dark;
+  c.globalAlpha = 0.85;
+  c.beginPath();
+  c.moveTo(s * 0.3, s * 0.18);
+  c.quadraticCurveTo(s * 0.02, s * 0.55, -s * 0.18, s * 0.5);
+  c.quadraticCurveTo(s * 0.05, s * 0.22, s * 0.3, s * 0.18);
+  c.fill();
+  c.globalAlpha = 1;
+  // family signatures: lantern lure, koi whiskers, jaw teeth, flat disc fins
+  if (sp.family === 0 || sp.family === 11) {
+    c.strokeStyle = dark; c.lineWidth = Math.max(1.6, s * 0.06); c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(s * 0.55, -s * 0.4);
+    c.quadraticCurveTo(s * 0.95, -s * 0.95, s * 1.18, -s * 0.62);
+    c.stroke();
+    const lg = c.createRadialGradient(s * 1.18, -s * 0.58, 1, s * 1.18, -s * 0.58, s * 0.5);
+    lg.addColorStop(0, "rgba(255,236,160,0.95)");
+    lg.addColorStop(1, "rgba(255,236,160,0)");
+    c.fillStyle = lg;
+    c.beginPath(); c.arc(s * 1.18, -s * 0.58, s * 0.5, 0, 6.29); c.fill();
+    c.fillStyle = "#fff3c4";
+    c.beginPath(); c.arc(s * 1.18, -s * 0.58, s * 0.13, 0, 6.29); c.fill();
+  }
+  if (sp.shape === "koi") {
+    c.strokeStyle = "rgba(246,234,210,0.9)"; c.lineWidth = Math.max(1.3, s * 0.045);
+    c.beginPath();
+    c.moveTo(s * 0.95, s * 0.08);
+    c.quadraticCurveTo(s * 1.3, s * 0.2, s * 1.42, s * 0.44);
+    c.moveTo(s * 0.92, -s * 0.04);
+    c.quadraticCurveTo(s * 1.28, -s * 0.12, s * 1.44, -s * 0.3);
+    c.stroke();
+  }
+  if (sp.family === 1 || sp.family === 8) {
+    c.fillStyle = "#fdf6e3";
+    for (let i = 0; i < 4; i++) {
+      const tx = s * 0.68 + i * s * 0.11;
+      c.beginPath();
+      c.moveTo(tx, s * 0.1); c.lineTo(tx + s * 0.05, s * 0.26); c.lineTo(tx + s * 0.1, s * 0.1);
+      c.closePath(); c.fill();
+    }
+  }
+  if (sp.shape === "flat") {
+    c.fillStyle = dark; c.globalAlpha = 0.8;
+    c.beginPath();
+    c.moveTo(-s * 0.6, -s * 0.55);
+    c.quadraticCurveTo(s * 0.2, -s * 0.95, s * 0.7, -s * 0.5);
+    c.quadraticCurveTo(s * 0.1, -s * 0.42, -s * 0.6, -s * 0.55);
+    c.fill();
+    c.beginPath();
+    c.moveTo(-s * 0.6, s * 0.55);
+    c.quadraticCurveTo(s * 0.2, s * 0.95, s * 0.7, s * 0.5);
+    c.quadraticCurveTo(s * 0.1, s * 0.42, -s * 0.6, s * 0.55);
+    c.fill();
+    c.globalAlpha = 1;
   }
   // eye and mouth
   c.fillStyle = "#fff";
@@ -334,12 +440,12 @@ function drawDockAndAngler(c, g) {
   c.beginPath(); c.moveTo(2, -68); c.lineTo(34, -56); c.stroke();
   c.beginPath(); c.moveTo(2, -64); c.lineTo(28, -44); c.stroke();
   c.fillStyle = "#e8b08a";
-  c.beginPath(); c.arc(3, -90, 12.5, 0, 6.29); c.fill();
+  c.beginPath(); c.arc(3, -85, 12.5, 0, 6.29); c.fill();
   c.fillStyle = "#2c4a6e";
-  c.beginPath(); c.arc(3, -94, 13, Math.PI, 0); c.fill();
-  c.fillRect(3, -96, 24, 4.5);
+  c.beginPath(); c.arc(3, -89, 13, Math.PI, 0); c.fill();
+  c.fillRect(3, -91, 24, 4.5);
   c.fillStyle = INK;
-  c.beginPath(); c.arc(9, -90, 1.9, 0, 6.29); c.fill();
+  c.beginPath(); c.arc(9, -85, 1.9, 0, 6.29); c.fill();
   c.restore();
   // rod, bending under tension
   const bend = g.mode === "fighting" ? g.tension * 0.0035 : g.mode === "casting" ? 0.12 : 0.03;
@@ -399,7 +505,7 @@ function drawGangline(c, g, tip) {
     if (hook.state === "hooked" && hook.fish) {
       const sp = hook.fish.species;
       const star = i === 0;
-      const size = star ? 40 : 27 + (hook.depth % 3) * 3;
+      const size = star ? 45 : 31 + (hook.depth % 3) * 3;
       drawFish(c, sp, hx + 26 + size * 0.72, y + 4, size, true, g.time * 1.6 + i, star);
       if (star && (g.mode === "fighting" || g.mode === "caught")) {
         const label = "CATCH  " + sp.name + "  " + hook.fish.weightKg + "kg  " + hook.fish.value + "g";
@@ -502,6 +608,14 @@ function drawTopHud(c, g) {
     text(c, "CHAIN x" + g.chain, 522, 82, 17, GOLD, "left", true);
     text(c, "fish stamina", 522, 100, 11.5, MUTED, "left", false);
     bar(c, 590, 94, 40, 10, Math.max(0, g.stamina) / 90, GREEN);
+    if (g.surgeWarn > 0 || g.surgeBurst > 0) {
+      const bursting = g.surgeBurst > 0;
+      panel(c, 660, 66, 196, 46, bursting ? "rgba(120,20,20,0.94)" : "rgba(120,74,8,0.94)");
+      text(c, bursting ? "SURGE RUN!" : "SURGE COMING", 758, 82, 16,
+        bursting ? "#ffd7d7" : "#ffe9a8", "center", true);
+      text(c, bursting ? "ease off or snap" : "line shuddering...", 758, 100, 11.5,
+        PAPER, "center", false);
+    }
   }
   if (g.mode === "ready") {
     panel(c, 238, 68, 420, 34, "rgba(9,22,38,0.72)");
@@ -513,75 +627,75 @@ function drawTopHud(c, g) {
 function drawLedgerPanel(c, g) {
   const x = SCENE_W + 10, w = W - SCENE_W - 20;
   panel(c, x, 10, w, H - 20, "rgba(10,24,42,0.97)");
-  let y = 34;
-  text(c, "TIDE LEDGER", x + 16, y, 21, GOLD, "left", true);
-  text(c, "DAY " + g.day, x + w - 16, y, 15, PAPER, "right", true);
-  y += 24;
-  text(c, inventoryLine(), x + 16, y, 11, MUTED, "left", false);
-  y += 22;
-  // counted catch and day worth, the two numbers the brief demands
-  panel(c, x + 14, y, 176, 48, "rgba(242,184,75,0.14)");
-  text(c, "CATCH COUNTED", x + 26, y + 14, 11.5, MUTED, "left", true);
-  text(c, g.dayCatch + " today · " + g.catchCount + " total", x + 26, y + 33, 16, PAPER, "left", true);
-  panel(c, x + 200, y, 176, 48, "rgba(45,212,191,0.13)");
-  text(c, "DAY WORTH", x + 212, y + 14, 11.5, MUTED, "left", true);
-  text(c, g.dayValue + "g · coins " + g.coins + "g", x + 212, y + 33, 16, TEAL, "left", true);
-  y += 58;
-  // tide debt system
-  text(c, "TIDE DEBT " + g.tideDebt + "  ·  current " + (g.currentDir > 0 ? "EAST >>>" : "<<< WEST") +
-    "  ·  prices x" + g.priceSwing.toFixed(2), x + 16, y, 13.5, TEAL, "left", true);
-  y += 15;
-  bar(c, x + 16, y, w - 32, 9, Math.min(1, g.tideDebt / 20), TEAL);
+  let y = 30;
+  text(c, "TIDE LEDGER", x + 16, y, 22, GOLD, "left", true);
+  text(c, "DAY " + g.day, x + w - 16, y, 16, PAPER, "right", true);
   y += 20;
+  text(c, inventoryLine(), x + 16, y, 11.5, MUTED, "left", false);
+  y += 18;
+  // counted catch and day worth, the two numbers the brief demands
+  panel(c, x + 14, y, 176, 44, "rgba(242,184,75,0.14)");
+  text(c, "CATCH COUNTED", x + 26, y + 13, 12, MUTED, "left", true);
+  text(c, g.dayCatch + " today \u00b7 " + g.catchCount + " total", x + 26, y + 31, 17, PAPER, "left", true);
+  panel(c, x + 200, y, 176, 44, "rgba(45,212,191,0.13)");
+  text(c, "DAY WORTH", x + 212, y + 13, 12, MUTED, "left", true);
+  text(c, g.dayValue + "g \u00b7 coins " + g.coins + "g", x + 212, y + 31, 17, TEAL, "left", true);
+  y += 52;
+  // tide debt system
+  text(c, "TIDE DEBT " + g.tideDebt + "  \u00b7  current " + (g.currentDir > 0 ? "EAST >>>" : "<<< WEST") +
+    "  \u00b7  prices x" + g.priceSwing.toFixed(2), x + 16, y, 14, TEAL, "left", true);
+  y += 13;
+  bar(c, x + 16, y, w - 32, 9, Math.min(1, g.tideDebt / 20), TEAL);
+  y += 18;
   // rigboard: five hooks, five depths, one bait
-  text(c, "RIGBOARD · " + baitOf(g).name, x + 16, y, 13.5, GOLD, "left", true);
-  text(c, "best chain x" + g.bestChain, x + w - 16, y, 12, PAPER, "right", true);
-  y += 16;
+  text(c, "RIGBOARD \u00b7 " + baitOf(g).name, x + 16, y, 14, GOLD, "left", true);
+  text(c, "best chain x" + g.bestChain, x + w - 16, y, 12.5, PAPER, "right", true);
+  y += 15;
   for (let i = 0; i < 5; i++) {
     const hook = g.hooks.find(h => h.depth === i);
     const state = hook ? hook.state : "ready";
     const label = "H" + (i + 1) + " " + DEPTH_BANDS[i].name;
-    text(c, label, x + 16, y + 8, 12, i === g.aimDepth ? GOLD : PAPER, "left", i === g.aimDepth);
+    text(c, label, x + 16, y + 7, 12.5, i === g.aimDepth ? GOLD : PAPER, "left", i === g.aimDepth);
     const stateText = hook && hook.fish && state === "hooked"
       ? hook.fish.species.name + " " + hook.fish.value + "g"
       : state.toUpperCase();
-    text(c, stateText, x + w - 16, y + 8, 12,
+    text(c, stateText, x + w - 16, y + 7, 12.5,
       state === "hooked" ? GREEN : state === "biting" ? GOLD : MUTED, "right", state === "hooked");
-    y += 17;
+    y += 15;
   }
-  y += 4;
+  y += 8;
   // harbor orders
-  text(c, "HARBOR ORDERS · " + g.ordersDone + " filled", x + 16, y, 13.5, GOLD, "left", true);
-  y += 18;
+  text(c, "HARBOR ORDERS \u00b7 " + g.ordersDone + " filled", x + 16, y, 14, GOLD, "left", true);
+  y += 16;
   for (const oid of g.activeOrders.slice(0, 3)) {
     const o = ORDERS[oid];
-    text(c, o.giver + ": " + o.count + "x " + SPECIES[o.species].name, x + 16, y, 12, PAPER, "left", false);
-    text(c, o.reward + "g", x + w - 16, y, 12, TEAL, "right", true);
-    y += 16;
+    text(c, o.giver + ": " + o.count + "x " + SPECIES[o.species].name, x + 16, y, 12.5, PAPER, "left", false);
+    text(c, o.reward + "g", x + w - 16, y, 12.5, TEAL, "right", true);
+    y += 15;
   }
   y += 2;
-  // catch log
-  text(c, "CATCH LOG", x + 16, y, 13.5, GOLD, "left", true);
-  text(c, "journal " + Object.keys(g.journal).length + "/96 · stamps " +
-    Object.keys(g.stampsEarned).length + "/40", x + w - 16, y, 11.5, MUTED, "right", false);
-  y += 18;
-  const rows = g.log.slice(0, 3);
+  // catch log: four full rows, clear of the message box below
+  text(c, "CATCH LOG", x + 16, y, 14, GOLD, "left", true);
+  text(c, "journal " + Object.keys(g.journal).length + "/96 \u00b7 stamps " +
+    Object.keys(g.stampsEarned).length + "/40", x + w - 16, y, 12, MUTED, "right", false);
+  y += 16;
+  const rows = g.log.slice(0, 4);
   if (rows.length === 0) {
-    text(c, "No fish written up yet. Cast, haul, decide.", x + 16, y, 12, MUTED, "left", false);
-    y += 18;
+    text(c, "No fish written up yet. Cast, haul, decide.", x + 16, y, 12.5, MUTED, "left", false);
+    y += 15;
   }
   for (const row of rows) {
     text(c, (row.kept ? "KEPT " : "FREED ") + row.name + " " + row.kg + "kg",
-      x + 16, y, 12, row.kept ? PAPER : TEAL, "left", false);
-    text(c, row.kept ? "+" + row.value + "g" : "debt +1", x + w - 16, y, 12,
+      x + 16, y, 12.5, row.kept ? PAPER : TEAL, "left", false);
+    text(c, row.kept ? "+" + row.value + "g" : "debt +1", x + w - 16, y, 12.5,
       row.kept ? GREEN : TEAL, "right", true);
-    y += 16;
+    y += 15;
   }
-  // message and controls pinned to the bottom
-  panel(c, x + 14, H - 86, w - 28, 40, "rgba(242,184,75,0.12)");
-  wrapText(c, g.message, x + 24, H - 74, w - 48, 13, PAPER);
-  text(c, "SPACE cast/reel · ↑↓ aim · Q/E bait · S shop · M map · J journal · H help",
-    x + w / 2, H - 28, 11, MUTED, "center", false);
+  // message and controls pinned to the bottom, never under the log
+  panel(c, x + 14, H - 84, w - 28, 38, "rgba(242,184,75,0.12)");
+  wrapText(c, g.message, x + 24, H - 72, w - 48, 13, PAPER);
+  text(c, "SPACE cast/reel \u00b7 \u2191\u2193 aim \u00b7 Q/E bait \u00b7 S shop \u00b7 M map \u00b7 J journal \u00b7 H help",
+    x + w / 2, H - 27, 11, MUTED, "center", false);
 }
 
 function wrapText(c, str, x, y, maxW, size, color) {
@@ -618,70 +732,70 @@ function drawCaughtCard(c, g) {
 }
 
 function drawShop(c, g) {
-  panel(c, 60, 34, 1160, 412);
-  text(c, "DOCKSIDE SHOP · gear that changes the cast", 92, 66, 24, GOLD, "left", true);
+  panel(c, 16, 14, 1248, 452);
+  text(c, "DOCKSIDE SHOP · gear that changes the cast", 48, 54, 26, GOLD, "left", true);
   text(c, "coins " + g.coins + "g · day worth " + g.dayValue + "g · prices x" + g.priceSwing.toFixed(2),
-    1188, 66, 15, TEAL, "right", true);
+    1232, 54, 16, TEAL, "right", true);
   text(c, "12 upgrades x 5 ranks = 60 ranks. ↑↓ choose, ENTER buy, S or ESC back to the water.",
-    92, 92, 13, MUTED, "left", false);
+    48, 82, 13.5, MUTED, "left", false);
   UPGRADES.forEach((up, i) => {
     const col = i % 3, row = Math.floor(i / 3);
-    const x = 92 + col * 382, y = 122 + row * 72;
+    const x = 48 + col * 408, y = 106 + row * 80;
     const level = upgradeLevel(g, up.id);
     const cost = Math.round(up.price * (1 + level * 0.85));
-    panel(c, x, y, 362, 60, i === g.shopIndex ? "rgba(242,184,75,0.2)" : "rgba(255,255,255,0.05)");
+    panel(c, x, y, 388, 68, i === g.shopIndex ? "rgba(242,184,75,0.2)" : "rgba(255,255,255,0.05)");
     text(c, up.name, x + 14, y + 18, 15, PAPER, "left", true);
-    text(c, level >= 5 ? "RANK 5 MAX" : cost + "g", x + 348, y + 18, 14,
+    text(c, level >= 5 ? "RANK 5 MAX" : cost + "g", x + 374, y + 18, 14,
       level >= 5 ? GREEN : GOLD, "right", true);
-    text(c, up.desc, x + 14, y + 40, 12, MUTED, "left", false);
+    text(c, up.desc, x + 14, y + 44, 12.5, MUTED, "left", false);
     for (let r = 0; r < 5; r++) {
       c.fillStyle = r < level ? GOLD : "rgba(255,255,255,0.18)";
-      c.beginPath(); c.arc(x + 286 + r * 15, y + 40, 5, 0, 6.29); c.fill();
+      c.beginPath(); c.arc(x + 308 + r * 16, y + 44, 5.5, 0, 6.29); c.fill();
     }
   });
   text(c, "Bait shelf: " + BAITS.length + " baits (6 bases x 4 cures). Q/E cycles bait at the dock. Current: " +
     baitOf(g).name + " (" + baitOf(g).price + "g, pull x" + baitOf(g).pull.toFixed(2) + ")",
-    92, 424, 13, PAPER, "left", false);
+    48, 442, 13.5, PAPER, "left", false);
 }
 
 function drawMap(c, g) {
-  panel(c, 60, 34, 1160, 412);
-  text(c, "SPOT MAP · 36 spots, 6 zones, spots and times matter", 92, 66, 24, GOLD, "left", true);
-  text(c, "day " + g.day + " · " + seasonOf(g).name + " · " + weatherOf(g).name, 1188, 66, 15, TEAL, "right", true);
+  panel(c, 16, 14, 1248, 452);
+  text(c, "SPOT MAP · 36 spots, 6 zones, spots and times matter", 48, 54, 26, GOLD, "left", true);
+  text(c, "day " + g.day + " · " + seasonOf(g).name + " · " + weatherOf(g).name, 1232, 54, 16, TEAL, "right", true);
   ZONES.forEach((zone, z) => {
-    const x = 92 + z * 192;
+    const x = 48 + z * 203;
     const locked = g.day < zone.unlockDay;
-    text(c, zone.name, x + 86, 100, 13.5, locked ? MUTED : GOLD, "center", true);
-    text(c, locked ? "opens day " + zone.unlockDay : "fee " + zone.fee + "g", x + 86, 118, 11.5, MUTED, "center", false);
+    text(c, zone.name, x + 93, 88, 14.5, locked ? MUTED : GOLD, "center", true);
+    text(c, locked ? "opens day " + zone.unlockDay : "fee " + zone.fee + "g", x + 93, 106, 12, MUTED, "center", false);
     for (let s = 0; s < 6; s++) {
       const spot = SPOTS[z * 6 + s];
-      const y = 136 + s * 46;
-      panel(c, x, y, 172, 38,
+      const y = 122 + s * 50;
+      panel(c, x, y, 186, 42,
         spot.id === g.mapIndex ? "rgba(242,184,75,0.22)" :
         spot.id === g.spot ? "rgba(45,212,191,0.18)" : "rgba(255,255,255,0.05)");
-      text(c, spot.name, x + 10, y + 13, 12.5, locked ? MUTED : PAPER, "left", true);
+      text(c, spot.name, x + 10, y + 15, 13, locked ? MUTED : PAPER, "left", true);
       text(c, "depth " + (spot.depthBias + 1) + " · current " + (spot.current >= 0 ? "+" : "") + spot.current +
-        " · x" + spot.richness.toFixed(2), x + 10, y + 28, 11, MUTED, "left", false);
+        " · x" + spot.richness.toFixed(2), x + 10, y + 31, 11.5, MUTED, "left", false);
     }
   });
   const sel = SPOTS[g.mapIndex];
   text(c, "Selected: " + sel.name + " (" + ZONES[sel.zone].name + "), richest at " +
     DEPTH_BANDS[sel.depthBias].name + ". Arrows choose, ENTER travel, M or ESC back.",
-    92, 428, 13.5, PAPER, "left", false);
+    48, 444, 14, PAPER, "left", false);
 }
 
 function drawJournal(c, g) {
-  panel(c, 60, 34, 1160, 412);
+  panel(c, 16, 14, 1248, 452);
   const found = Object.keys(g.journal).length;
-  text(c, "SPECIES JOURNAL · " + found + "/96 found, 384 seasonal variants", 92, 66, 24, GOLD, "left", true);
+  text(c, "SPECIES JOURNAL · " + found + "/96 found, 384 seasonal variants", 48, 54, 26, GOLD, "left", true);
   text(c, "stamps " + Object.keys(g.stampsEarned).length + "/40 · orders filled " + g.ordersDone,
-    1188, 66, 15, TEAL, "right", true);
+    1232, 54, 16, TEAL, "right", true);
   for (let i = 0; i < 96; i++) {
     const col = i % 12, row = Math.floor(i / 12);
-    const x = 104 + col * 94, y = 116 + row * 40;
+    const x = 96 + col * 99, y = 108 + row * 42;
     const sp = SPECIES[i];
     const count = g.journal[i] || 0;
-    panel(c, x - 40, y - 17, 84, 34, count ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.02)");
+    panel(c, x - 44, y - 18, 88, 36, count ? "rgba(255,255,255,0.07)" : "rgba(255,255,255,0.02)");
     c.globalAlpha = count ? 1 : 0.28;
     drawFish(c, sp, x - 14, y, 15, false, g.time + i, false);
     c.globalAlpha = 1;
@@ -689,14 +803,14 @@ function drawJournal(c, g) {
   }
   const stamps = STAMPS.slice(0, 10).map((s, i) =>
     (g.stampsEarned[i] ? "★ " : "☆ ") + s.name).join("   ");
-  text(c, stamps, 92, 408, 12.5, PAPER, "left", false);
-  text(c, "12 families x 8 patterns. J or ESC back to the water.", 92, 430, 12.5, MUTED, "left", false);
+  text(c, stamps, 48, 436, 13, PAPER, "left", false);
+  text(c, "12 families x 8 patterns. J or ESC back to the water.", 1232, 436, 12.5, MUTED, "right", false);
 }
 
 function drawDayEnd(c, g) {
-  panel(c, 240, 52, 800, 376);
-  text(c, "DAY " + g.day + " WRITTEN UP", 640, 92, 30, GOLD, "center", true);
-  text(c, "The ledger shows what the day was worth.", 640, 122, 14, MUTED, "center", false);
+  panel(c, 16, 14, 1248, 452);
+  text(c, "DAY " + g.day + " WRITTEN UP", 640, 64, 32, GOLD, "center", true);
+  text(c, "The ledger shows what the day was worth.", 640, 94, 14.5, MUTED, "center", false);
   const rows = [
     ["Fish counted today", g.dayCatch + "  (total " + g.catchCount + ")"],
     ["Coins earned today", g.dayValue + "g  (purse " + g.coins + "g)"],
@@ -707,29 +821,36 @@ function drawDayEnd(c, g) {
     ["Orders filled", g.ordersDone + " of " + ORDERS.length + " harbor orders"],
     ["Tomorrow", "day " + (g.day + 1) + ", new season, new weather, prices reset"],
   ];
-  let y = 154;
+  let y = 128;
   for (const [k, v] of rows) {
-    text(c, k, 330, y, 15, MUTED, "left", false);
-    text(c, v, 950, y, 15.5, PAPER, "right", true);
-    y += 30;
+    text(c, k, 300, y, 16, MUTED, "left", false);
+    text(c, v, 980, y, 16.5, PAPER, "right", true);
+    y += 31;
   }
   if (g.lastCatch) {
     drawFish(c, g.lastCatch.species, 470, y + 14, 30, false, g.time, true);
     text(c, "Last written: " + g.lastCatch.species.name + " " + g.lastCatch.weightKg + "kg",
       700, y + 14, 13.5, PAPER, "center", false);
   }
-  text(c, "Press ENTER for the next day.", 640, 404, 15, GOLD, "center", true);
+  const nextOrders = g.activeOrders.slice(0, 3).map(oid => {
+    const o = ORDERS[oid];
+    return o.count + "x " + SPECIES[o.species].name + " (" + o.reward + "g)";
+  }).join("   \u00b7   ");
+  text(c, "Tomorrow's orders: " + nextOrders, 640, 402, 13, TEAL, "center", false);
+  text(c, "Press ENTER for the next day.", 640, 434, 16, GOLD, "center", true);
 }
 
 function drawHelp(c, g) {
-  panel(c, 240, 52, 800, 376);
-  text(c, "HOW TIDELEDGER PLAYS", 640, 90, 27, GOLD, "center", true);
+  panel(c, 16, 14, 1248, 452);
+  text(c, "HOW TIDELEDGER PLAYS", 640, 62, 29, GOLD, "center", true);
   const lines = [
     "One line carries five hooks at five depths. Aim a depth band with ↑↓,",
     "pick bait with Q/E, hold and release SPACE to cast into the gold zone.",
     "When the bell float rings, press SPACE fast: a perfect hookset hooks",
     "every biting hook at once and starts a chain.",
     "In the fight, hold SPACE to reel and release when tension runs red.",
+    "A shuddering line warns of a surge run: ease off or snap, rest too",
+    "long and the haul goes slack and shakes free. Both losses are real.",
     "Snap the line past the red mark, or let it go slack and lose the haul.",
     "On the dock, toggle each fish KEEP or RELEASE with 1-5, then ENTER.",
     "Keeping pays coins and fills harbor orders. Releasing writes tide",
@@ -737,10 +858,10 @@ function drawHelp(c, g) {
     "S shop (12 upgrades x 5 ranks) · M map (36 spots) · J journal (96 species)",
     "Days run 06:00 to 18:00. Seasons, weather and spots change the bite.",
   ];
-  let y = 132;
+  let y = 108;
   for (const line of lines) { text(c, line, 640, y, 15, PAPER, "center", false); y += 25; }
   text(c, inventoryLine(), 640, y + 12, 12.5, TEAL, "center", true);
-  text(c, "H or ESC to return.", 640, 404, 14, GOLD, "center", true);
+  text(c, "H or ESC to return.", 640, 434, 15, GOLD, "center", true);
 }
 
 export function draw(c, g) {
@@ -753,6 +874,10 @@ export function draw(c, g) {
   drawSplashes(c, g);
   drawTopHud(c, g);
   drawLedgerPanel(c, g);
+  if (["caught", "shop", "map", "journal", "dayend", "help"].includes(g.mode)) {
+    c.fillStyle = "rgba(4,12,24,0.72)";
+    c.fillRect(0, 0, W, H);
+  }
   if (g.mode === "caught") drawCaughtCard(c, g);
   if (g.mode === "shop") drawShop(c, g);
   if (g.mode === "map") drawMap(c, g);
