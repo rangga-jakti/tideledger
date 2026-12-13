@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDELEDGER: five hooks, one line, every release flips the current</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #071426; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; }
+  canvas {
+    width: min(100vw, calc(100vh * 1280 / 480));
+    height: auto;
+    display: block;
+    box-shadow: 0 18px 60px rgba(0,0,0,0.55);
+  }
+</style>
+</head>
+<body>
+<canvas id="game" width="1280" height="480"></canvas>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
