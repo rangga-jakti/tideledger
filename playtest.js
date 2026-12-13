@@ -41,7 +41,9 @@ for (let seed = 1; seed <= 30; seed++) {
       if (g.chain >= 3) chains++;
       guard = 0;
       while (g.mode === "fighting" && guard++ < 4000) {
-        const reel = g.tension < 72;
+        // Skilled reading: ease off before the red and never reel through
+        // a telegraphed surge run.
+        const reel = g.tension < 72 && g.surgeBurst <= 0 && g.surgeWarn <= 0;
         const result = updateFight(g, 0.05, reel);
         if (result === "snapped") snapped++;
         if (result === "escaped") escaped++;
@@ -64,8 +66,47 @@ for (let seed = 1; seed <= 30; seed++) {
   }
   assert(g.catchCount > 0, "seed " + seed + " counted catches: " + g.catchCount);
 }
-console.log("hauls landed:", landed, "snapped:", snapped, "escaped:", escaped,
+console.log("skilled hauls landed:", landed, "snapped:", snapped, "escaped:", escaped,
   "chains>=3:", chains, "released:", releasedTotal);
 assert(landed > 200, "most fights land with tension reading");
 assert(chains > 20, "multi-hook chains happen often");
+
+// The fight must punish both bad hands, not just reward the good one:
+// a greedy hand reels into the red and through surge runs and snaps,
+// a timid hand rests too long, goes slack, and loses the haul escaped.
+function cohort(strategy, label) {
+  let land = 0, snap = 0, esc = 0, fights = 0;
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = newGame(seed * 104729);
+    for (let cast = 0; cast < 24 && g.mode !== "dayend"; cast++) {
+      g.aimDepth = cast % 5;
+      startCast(g); g.power = 0.82; releaseCast(g);
+      let guard = 0;
+      while (g.mode === "waiting" && guard++ < 600) updateWaiting(g, 0.05);
+      if (g.mode !== "bite") break;
+      setHooks(g); fights++;
+      guard = 0;
+      while (g.mode === "fighting" && guard++ < 4000) {
+        const r = updateFight(g, 0.05, strategy(g));
+        if (r === "snapped") snap++;
+        if (r === "escaped") esc++;
+      }
+      if (g.mode === "caught") { land++; writeLedger(g); }
+    }
+  }
+  console.log(label, "fights:", fights, "landed:", land, "snapped:", snap, "escaped:", esc);
+  return { land, snap, esc, fights };
+}
+// Greedy: reels to 90% and ignores surge warnings, with human reaction
+// lag (a fresh decision every 150ms, not every 50ms tick).
+let greedyHold = true, greedyTick = 0;
+const greedy = cohort(g => {
+  if (greedyTick++ % 3 === 0) greedyHold = g.tension < 82;
+  return greedyHold;
+}, "greedy hand");
+const timid = cohort(g => g.tension < 30, "timid hand");
+assert(greedy.snap > 0, "greedy reeling snaps the line sometimes");
+assert(timid.esc > 0, "timid slack loses hauls escaped sometimes");
+assert(landed / (landed + snapped + escaped) > greedy.land / greedy.fights,
+  "reading tension beats greedy reeling");
 console.log("PLAYTEST PASS");

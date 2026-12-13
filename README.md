@@ -10,7 +10,7 @@ and reprices every fish, order and upgrade on the dock.
 
 An original browser fishing game on one 1280x480 canvas: 96 species
 (12 families x 8 patterns) x 4 seasons = 384 seasonal variants,
-36 spots in 6 zones, 24 baits (6 bases x 4 cures), 60 harbor orders,
+36 named spots in 6 zones (Ferryman's Third Step to Sailor's Last Argument), 24 baits (6 bases x 4 cures), 60 harbor orders,
 12 upgrades x 5 ranks, 40 ledger stamps, 18 weathers, 5 depth bands.
 No libraries, no network, no external assets: hand-written JavaScript,
 canvas art and a WebAudio synth.
@@ -48,6 +48,15 @@ One line carries five hooks at five depths: Surface, Shallows,
 Midwater, Deep and Abyss Edge. A perfect hookset lands every biting
 hook as a chain, and the fight is reading tension against fish surges:
 snap past the red mark, or let the line go slack and lose the haul.
+
+The fight punishes both bad hands. A shuddering line telegraphs a surge
+run: reel through it and tension spikes toward a snap, rest too long and
+the line goes slack until the haul shakes free. Headless playtest
+(node playtest.js, real world functions): a skilled hand that reads
+tension and surge warnings landed 2160 hauls with 9 escaped and 0
+snapped; a greedy hand reeling to 82% through surges snapped 4 and lost
+5 of 288; a timid hand resting at 30% lost 6 of 288 escaped. Chains of
+3 or more hooks landed 1965 times.
 
 On the dock each fish is a decision. Keeping pays coins, fills harbor
 orders and feeds the journal. Releasing writes tide debt: the current
