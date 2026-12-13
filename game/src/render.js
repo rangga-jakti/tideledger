@@ -323,8 +323,8 @@ function drawWater(c, g) {
     c.setLineDash([7, 7]);
     c.beginPath(); c.moveTo(212, y + 30); c.lineTo(SCENE_W - 8, y + 30); c.stroke();
     c.setLineDash([]);
-    text(c, DEPTH_BANDS[i].name + " " + DEPTH_BANDS[i].meters, SCENE_W - 14, y - 18, 12,
-      i === g.aimDepth ? GOLD : "rgba(200,225,245,0.75)", "right", i === g.aimDepth);
+    text(c, DEPTH_BANDS[i].name + " " + DEPTH_BANDS[i].meters, SCENE_W - 14, y - 18, 15,
+      i === g.aimDepth ? GOLD : "rgba(224,242,255,0.95)", "right", true);
   }
   // light rays and moon glitter
   c.fillStyle = "rgba(255,220,150,0.07)";
@@ -509,12 +509,18 @@ function drawGangline(c, g, tip) {
       drawFish(c, sp, hx + 26 + size * 0.72, y + 4, size, true, g.time * 1.6 + i, star);
       if (star && (g.mode === "fighting" || g.mode === "caught")) {
         const label = "CATCH  " + sp.name + "  " + hook.fish.weightKg + "kg  " + hook.fish.value + "g";
-        c.font = "800 14px system-ui, sans-serif";
-        const w = c.measureText(label).width + 22;
-        panel(c, Math.min(hx + 66, SCENE_W - w - 8), y - 52, w, 27, "rgba(90,52,8,0.94)");
-        text(c, label, Math.min(hx + 66, SCENE_W - w - 8) + w / 2, y - 38, 14, "#ffe9a8", "center", true);
+        c.font = "800 16px system-ui, sans-serif";
+        const w = c.measureText(label).width + 26;
+        panel(c, Math.min(hx + 66, SCENE_W - w - 8), y - 56, w, 31, "rgba(90,52,8,0.94)");
+        text(c, label, Math.min(hx + 66, SCENE_W - w - 8) + w / 2, y - 40, 16, "#ffe9a8", "center", true);
       } else {
-        text(c, sp.name, hx + 58, y - 24, 12, "rgba(246,234,210,0.92)", "left", true);
+        c.font = "800 15px system-ui, sans-serif";
+        const w = c.measureText(sp.name).width + 20;
+        const px = Math.min(hx + 52, SCENE_W - w - 8);
+        c.fillStyle = "rgba(9,22,38,0.85)";
+        rr(c, px, y - 38, w, 25, 12); c.fill();
+        c.strokeStyle = "rgba(242,184,75,0.45)"; c.lineWidth = 1.2; c.stroke();
+        text(c, sp.name, px + w / 2, y - 25, 15, PAPER, "center", true);
       }
     } else if (hook.state === "biting") {
       const pulse = 1 + Math.sin(g.time * 16) * 0.25;
@@ -598,22 +604,27 @@ function drawTopHud(c, g) {
     c.fillRect(356 + 196 * 0.75, 76, 196 * 0.14, 18);
   }
   if (g.mode === "fighting") {
-    panel(c, 238, 66, 404, 46);
-    text(c, "LINE TENSION " + Math.round(g.tension) + "%", 254, 82, 14,
+    panel(c, 238, 64, 404, 56);
+    text(c, "LINE TENSION " + Math.round(g.tension) + "%", 254, 80, 16,
       g.tension > 82 ? RED : PAPER, "left", true);
-    bar(c, 254, 94, 250, 12, g.tension / 110,
+    text(c, "SNAP", 504, 80, 13, RED, "right", true);
+    bar(c, 254, 92, 250, 19, g.tension / 110,
       g.tension > 82 ? RED : g.tension > 58 ? GOLD : TEAL);
-    c.fillStyle = RED;
-    c.fillRect(254 + 250 * 0.91, 92, 3, 16);
-    text(c, "CHAIN x" + g.chain, 522, 82, 17, GOLD, "left", true);
-    text(c, "fish stamina", 522, 100, 11.5, MUTED, "left", false);
-    bar(c, 590, 94, 40, 10, Math.max(0, g.stamina) / 90, GREEN);
+    // red snap zone at the right end of the bar, from 100% to the cap
+    const snapX = 254 + 250 * (100 / 110);
+    c.fillStyle = "rgba(251,94,94,0.55)";
+    c.fillRect(snapX, 92, 254 + 250 - snapX, 19);
+    c.fillStyle = "#fff";
+    c.fillRect(snapX - 1, 90, 3, 23);
+    text(c, "CHAIN x" + g.chain, 518, 81, 24, GOLD, "left", true);
+    text(c, "fish stamina", 518, 104, 12, MUTED, "left", false);
+    bar(c, 596, 98, 36, 12, Math.max(0, g.stamina) / 90, GREEN);
     if (g.surgeWarn > 0 || g.surgeBurst > 0) {
       const bursting = g.surgeBurst > 0;
-      panel(c, 660, 66, 196, 46, bursting ? "rgba(120,20,20,0.94)" : "rgba(120,74,8,0.94)");
-      text(c, bursting ? "SURGE RUN!" : "SURGE COMING", 758, 82, 16,
+      panel(c, 660, 64, 196, 56, bursting ? "rgba(120,20,20,0.94)" : "rgba(120,74,8,0.94)");
+      text(c, bursting ? "SURGE RUN!" : "SURGE COMING", 758, 83, 21,
         bursting ? "#ffd7d7" : "#ffe9a8", "center", true);
-      text(c, bursting ? "ease off or snap" : "line shuddering...", 758, 100, 11.5,
+      text(c, bursting ? "ease off or snap" : "line shuddering...", 758, 105, 12.5,
         PAPER, "center", false);
     }
   }
