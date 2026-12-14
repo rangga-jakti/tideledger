@@ -1,8 +1,9 @@
 # TIDELEDGER
 
-Five hooks, one line, every release flips the current: keep a fish for
-coins, or free it to write tide debt that reverses the harbor current
-and reprices every fish, order and upgrade on the dock.
+Five hooks, one line, every release flips the current and reprices the
+harbor: keep a fish for coins, or free it to write tide debt that
+reverses the harbor current and swings the price of every fish, order
+and upgrade on the dock. 96 species x 4 seasons = 384 variants.
 
 [![make.fun · best-fishing-game-20261213-1200](https://make.fun/badge/best-fishing-game-20261213-1200.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
 [![rank](https://make.fun/badge/best-fishing-game-20261213-1200/rangga-jakti/tideledger/rank.svg)](https://make.fun/bounty/best-fishing-game-20261213-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-fishing-game-20261213-1200)
@@ -41,6 +42,7 @@ through the same world functions a player uses.
 | M | Spot map, 36 spots in 6 zones |
 | J | Species journal, 96 species and 40 stamps |
 | H | Help |
+| N | Mute or unmute the WebAudio synth |
 
 ## The tide ledger
 
@@ -63,7 +65,13 @@ orders and feeds the journal. Releasing writes tide debt: the current
 arrows in the water flip direction and harbor prices swing, so freeing
 a cheap fish can make the next rare catch worth far more. Days run
 06:00 to 18:00, seasons and weather change the bite, and the day-end
-ledger shows exactly what the day was worth.
+ledger shows exactly what the day was worth, beside a journal mini-grid
+of every species found and tomorrow's harbor orders.
+
+Sound is a hand-written WebAudio synth in game/src/audio.js, no audio
+files and no network: cast whoosh, bite bell plip, reel clicks, splash
+noise, surge snap crack, release wash, buy and stamp chimes, and the
+ledger coin chime when a haul is written up. Press N to mute.
 
 ## Source layout
 
@@ -75,7 +83,8 @@ game/
     world.js        state, casting, gangline fight, tide ledger economy
     render.js       harbor scene, fish art, ledger panel, shop, map
     input.js        keyboard and mouse
-    audio.js        WebAudio synth: bell, reel, splash, coin
+    audio.js        WebAudio synth: cast whoosh, bite bell, reel clicks,
+                    splash, snap crack, coin chime; N mutes
     shots.js        deterministic screenshot scenes
     main.js         bootstrap and game loop
 playtest.js         headless playtest of the real world functions
