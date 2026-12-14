@@ -44,6 +44,12 @@ export function attachInput(g, canvas) {
     if (k === "m") { openScreen("map"); return; }
     if (k === "j") { openScreen("journal"); return; }
     if (k === "h" || k === "?") { openScreen("help"); return; }
+    if (k === "n") {
+      say(g, sfx.toggleMuted()
+        ? "Sound muted. The harbor bell rests. N brings it back."
+        : "Sound on: cast whoosh, bite bell, reel clicks, snap crack.");
+      return;
+    }
     if (k === "q" || k === "e") {
       if (g.mode === "ready") {
         g.bait = (g.bait + (k === "e" ? 1 : BAITS.length - 1)) % BAITS.length;

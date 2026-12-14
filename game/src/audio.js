@@ -1,11 +1,14 @@
-// TIDELEDGER sound: tiny WebAudio synth, no audio files. Cast whoosh, bite
-// bell, reel clicks, splash noise and a ledger coin chime, all generated.
+// TIDELEDGER sound: tiny WebAudio synth, no audio files, no network. Cast
+// whoosh, bite bell plip, reel clicks, splash noise, snap crack, release
+// wash and a ledger coin chime, all generated. N toggles mute in input.js;
+// screenshot mode never attaches input, so shots stay silent and safe.
 
 let ctx = null;
 let muted = false;
 
 export function setMuted(value) { muted = value; }
 export function isMuted() { return muted; }
+export function toggleMuted() { muted = !muted; return muted; }
 
 function audio() {
   if (!ctx) {
